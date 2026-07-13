@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Safe City Vision</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+  <div class="bg-grid"></div>
+  <div class="bg-glow bg-glow--left"></div>
+  <div class="bg-glow bg-glow--right"></div>
+
+  <header class="header">
+    <div class="logo">
+      <span class="logo__icon">◈</span>
+      <div>
+        <strong>Safe City Vision</strong>
+        <span>License plate recognition POC</span>
+      </div>
+    </div>
+    <div class="header__badge">
+      <span class="pulse"></span>
+    
+    </div>
+    <nav class="header__nav">
+      <a href="/" class="nav-link nav-link--active">Detection</a>
+      <a href="/police.html" class="nav-link">Police Lookup</a>
+    </nav>
+  </header>
+
+  <main class="main">
+    <!-- Upload -->
+    <section id="view-upload" class="panel panel--hero">
+      <div class="hero-copy">
+        <p class="eyebrow">Computer Vision Pipeline</p>
+        <h1>Upload traffic footage.<br />Watch plates get detected.</h1>
+        <p class="subtitle">
+          Drop a CCTV or dashcam clip — the pipeline detects license plates,
+          reads the text, and logs sightings to the police database.
+        </p>
+
+        <form id="upload-meta" class="upload-meta" onsubmit="return false;">
+          <div class="field">
+            <label for="location">Location / checkpoint <span class="required">*</span></label>
+            <input id="location" name="location" type="text" required
+                   placeholder="e.g. Main St Exit — Northbound" />
+            <p id="location-error" class="field-error hidden">Location is required before upload.</p>
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label for="camera-id">Camera ID</label>
+              <input id="camera-id" name="camera_id" type="text"
+                     placeholder="e.g. CAM-042" />
+            </div>
+            <div class="field">
+              <label for="direction">Movement</label>
+              <select id="direction" name="direction">
+                <option value="departing">Departing / Left area</option>
+                <option value="arriving">Arriving / Entered area</option>
+                <option value="passing">Passing through</option>
+              </select>
+            </div>
+          </div>
+        </form>
+
+        <p id="server-status" class="server-status server-status--checking">Checking server…</p>
+      </div>
+
+      <div id="dropzone" class="dropzone" tabindex="0">
+        <input id="file-input" type="file" accept="video/mp4,video/quicktime,video/x-msvideo,video/webm,video/*,.mp4,.mov,.avi,.mkv,.webm" />
+        <div class="dropzone__inner">
+          <div class="dropzone__icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+              <path d="M12 16V4m0 0L8 8m4-4 4 4M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2"/>
+            </svg>
+          </div>
+          <p class="dropzone__title">Drag & drop your video here</p>
+          <p class="dropzone__hint">MP4, MOV, AVI, MKV · fill location above first</p>
+          <p id="selected-file" class="selected-file hidden">No file selected</p>
+          <div class="dropzone__actions">
+            <button type="button" class="btn btn--ghost" id="browse-btn">1. Choose video</button>
+            <button type="button" class="btn btn--primary" id="start-btn" disabled>2. Start detection</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Processing -->
+    <section id="view-processing" class="panel panel--processing hidden">
+      <div class="processing-header">
+        <div>
+          <p class="eyebrow">Analyzing footage</p>
+          <h2 id="processing-filename">traffic.mp4</h2>
+        </div>
+        <div class="status-chip status-chip--active">
+          <span class="pulse"></span>
+          Live detection
+        </div>
+      </div>
+
+      <div class="processing-layout">
+        <div class="live-preview-card">
+          <div class="live-preview-header">
+            <span class="live-badge"><span class="pulse"></span> LIVE</span>
+            <span id="live-frame-label" class="live-frame-label">Frame 0</span>
+          </div>
+          <div class="live-preview-wrap">
+            <img id="live-preview" class="live-preview" alt="Live detection feed" />
+            <div id="live-waiting" class="live-waiting">
+              <div class="live-waiting__spinner"></div>
+              <p>Starting detection pipeline…</p>
+            </div>
+          </div>
+        </div>
+
+        <aside class="processing-sidebar">
+          <div class="progress-ring-wrap progress-ring-wrap--compact">
+            <svg class="progress-ring" viewBox="0 0 120 120">
+              <circle class="progress-ring__track" cx="60" cy="60" r="52" />
+              <circle id="progress-ring-fill" class="progress-ring__fill" cx="60" cy="60" r="52" />
+            </svg>
+            <div class="progress-ring__label">
+              <span id="progress-percent">0</span>
+              <small>%</small>
+            </div>
+          </div>
+
+          <div class="stats-grid stats-grid--compact">
+            <div class="stat">
+              <span class="stat__label">Frames</span>
+              <span class="stat__value" id="stat-frames">0 / 0</span>
+            </div>
+            <div class="stat">
+              <span class="stat__label">Speed</span>
+              <span class="stat__value" id="stat-fps">0 fps</span>
+            </div>
+            <div class="stat">
+              <span class="stat__label">Plate reads</span>
+              <span class="stat__value" id="stat-hits">0</span>
+            </div>
+            <div class="stat">
+              <span class="stat__label">Unique plates</span>
+              <span class="stat__value" id="stat-unique">0</span>
+            </div>
+          </div>
+
+          <div class="plates-live">
+            <h3>Detected plates</h3>
+            <ul id="plates-list" class="plates-list">
+              <li class="plates-list__empty">Scanning frames…</li>
+            </ul>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- Results -->
+    <section id="view-results" class="panel panel--results hidden">
+      <div class="results-header">
+        <div>
+          <p class="eyebrow">Analysis complete</p>
+          <h2>Annotated output ready</h2>
+        </div>
+        <button type="button" class="btn btn--ghost" id="new-upload-btn">Analyze another video</button>
+      </div>
+
+      <div class="results-grid">
+        <div class="video-card">
+          <video id="result-video" controls playsinline></video>
+        </div>
+        <aside class="results-sidebar">
+          <div class="summary-card">
+            <h3>Run summary</h3>
+            <dl id="summary-list"></dl>
+          </div>
+          <div class="summary-card">
+            <h3>Plates found</h3>
+            <ul id="results-plates" class="plates-list"></ul>
+          </div>
+          <a id="download-btn" class="btn btn--primary btn--block" download>Download annotated video</a>
+          <a href="/police.html" class="btn btn--ghost btn--block">View in police database →</a>
+        </aside>
+      </div>
+    </section>
+
+    <!-- Error -->
+    <section id="view-error" class="panel panel--error hidden">
+      <div class="error-icon">!</div>
+      <h2>Something went wrong</h2>
+      <p id="error-message"></p>
+      <button type="button" class="btn btn--primary" id="retry-btn">Try again</button>
+    </section>
+  </main>
+
+  <footer class="footer">
+    Safe City Computer Vision · Proof of Concept
+  </footer>
+
+  <script src="/js/app.js"></script>
+</body>
+</html>

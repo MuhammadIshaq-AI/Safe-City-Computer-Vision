@@ -1,0 +1,19 @@
+# Runtime / generated
+uploads/
+output/
+data/
+
+# Sample videos (large — add locally)
+videos/
+
+# Model weights (download via: python src/get_weights.py)
+models/*.pt
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.env
+
+# IDE / local
+.claude/

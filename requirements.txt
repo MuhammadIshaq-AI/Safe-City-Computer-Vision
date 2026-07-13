@@ -1,0 +1,14 @@
+# Core CV / DL
+# NOTE: install the CUDA build of torch separately (see README), not from here:
+#   pip install torch torchvision --index-url https://download.pytorch.org/whl/cu128
+ultralytics>=8.3.0
+opencv-python>=4.10.0
+easyocr>=1.7.1
+numpy>=1.26.0
+
+# Web POC
+fastapi>=0.115.0
+uvicorn[standard]>=0.32.0
+python-multipart>=0.0.12
+huggingface_hub>=0.26.0
+truststore>=0.10.0

@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Police Lookup — Safe City Vision</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+  <div class="bg-grid"></div>
+  <div class="bg-glow bg-glow--left"></div>
+  <div class="bg-glow bg-glow--right"></div>
+
+  <header class="header">
+    <div class="logo">
+      <span class="logo__icon">◈</span>
+      <div>
+        <strong>Safe City Vision</strong>
+        <span>Police vehicle lookup</span>
+      </div>
+    </div>
+    <div class="header__badge header__badge--police">
+      <span class="pulse"></span>
+      Sightings DB
+    </div>
+    <nav class="header__nav">
+      <a href="/" class="nav-link">Detection</a>
+      <a href="/police.html" class="nav-link nav-link--active">Police Lookup</a>
+    </nav>
+  </header>
+
+  <main class="main">
+    <section class="panel panel--police">
+      <div class="police-header">
+        <div>
+          <p class="eyebrow">Law enforcement portal</p>
+          <h1>Vehicle sighting database</h1>
+          <p class="subtitle">
+            Search plates by number, location, and time. Every detection upload
+            is logged with where and when the vehicle was seen.
+          </p>
+        </div>
+        <div class="police-stats" id="police-stats">
+          <div class="police-stat">
+            <span class="police-stat__value" id="stat-total">—</span>
+            <span class="police-stat__label">Sightings</span>
+          </div>
+          <div class="police-stat">
+            <span class="police-stat__value" id="stat-plates">—</span>
+            <span class="police-stat__label">Unique plates</span>
+          </div>
+          <div class="police-stat">
+            <span class="police-stat__value" id="stat-locations">—</span>
+            <span class="police-stat__label">Locations</span>
+          </div>
+        </div>
+      </div>
+
+      <form id="search-form" class="search-form">
+        <div class="search-form__row">
+          <div class="field">
+            <label for="search-plate">Plate number</label>
+            <input id="search-plate" type="text" placeholder="e.g. ABC1234" />
+          </div>
+          <div class="field">
+            <label for="search-location">Location</label>
+            <input id="search-location" type="text" list="location-list"
+                   placeholder="Checkpoint or intersection" />
+            <datalist id="location-list"></datalist>
+          </div>
+          <div class="field">
+            <label for="search-direction">Movement</label>
+            <select id="search-direction">
+              <option value="">Any</option>
+              <option value="departing">Departing</option>
+              <option value="arriving">Arriving</option>
+              <option value="passing">Passing</option>
+            </select>
+          </div>
+        </div>
+        <div class="search-form__row">
+          <div class="field">
+            <label for="search-from">From (date/time)</label>
+            <input id="search-from" type="datetime-local" />
+          </div>
+          <div class="field">
+            <label for="search-to">To (date/time)</label>
+            <input id="search-to" type="datetime-local" />
+          </div>
+          <div class="field field--actions">
+            <button type="submit" class="btn btn--primary">Search database</button>
+            <button type="button" class="btn btn--ghost" id="clear-btn">Clear</button>
+          </div>
+        </div>
+      </form>
+
+      <div class="table-wrap">
+        <table class="sightings-table">
+          <thead>
+            <tr>
+              <th>Plate</th>
+              <th>Location</th>
+              <th>Camera</th>
+              <th>Movement</th>
+              <th>First seen</th>
+              <th>Last seen</th>
+              <th>Video time</th>
+              <th>Source</th>
+            </tr>
+          </thead>
+          <tbody id="sightings-body">
+            <tr>
+              <td colspan="8" class="table-empty">Loading recent sightings…</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p id="results-count" class="results-count"></p>
+    </section>
+  </main>
+
+  <footer class="footer">
+    Safe City Computer Vision · Police POC · Data stored in SQLite (<code>data/sightings.db</code>)
+  </footer>
+
+  <script src="/js/police.js"></script>
+</body>
+</html>
